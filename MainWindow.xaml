@@ -1,0 +1,261 @@
+<Window x:Class="GameVault.Views.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="clr-namespace:GameVault.ViewModels"
+        xmlns:views="clr-namespace:GameVault.Views"
+        xmlns:conv="clr-namespace:GameVault.Converters"
+        Title="GameVault" Width="1320" Height="820"
+        MinWidth="1000" MinHeight="640"
+        Background="Transparent"
+        WindowStyle="None"
+        AllowsTransparency="True"
+        ResizeMode="CanResizeWithGrip"
+        StateChanged="Window_StateChanged">
+
+    <Window.Resources>
+        <conv:BoolToVisibilityConverter        x:Key="BoolVis"/>
+        <conv:NullToVisibilityConverter        x:Key="NullVis"/>
+        <conv:InverseBoolToVisibilityConverter x:Key="InvBoolVis"/>
+        <DataTemplate DataType="{x:Type vm:LibraryViewModel}">
+            <views:LibraryView/>
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type vm:StatisticsViewModel}">
+            <views:StatisticsView/>
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type vm:SettingsViewModel}">
+            <views:SettingsView/>
+        </DataTemplate>
+    </Window.Resources>
+
+    <Border Background="{StaticResource WindowBackgroundBrush}"
+            CornerRadius="12" BorderBrush="#25FFFFFF" BorderThickness="1">
+        <Border.Effect>
+            <DropShadowEffect BlurRadius="48" ShadowDepth="10" Opacity="0.7" Color="#000000"/>
+        </Border.Effect>
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="52"/>
+                <RowDefinition Height="*"/>
+                <RowDefinition Height="30"/>
+            </Grid.RowDefinitions>
+
+            <!-- TITLE BAR -->
+            <Border Grid.Row="0" CornerRadius="12,12,0,0"
+                    Background="#0C000000"
+                    BorderBrush="#15FFFFFF" BorderThickness="0,0,0,1"
+                    MouseLeftButtonDown="TitleBar_MouseLeftButtonDown">
+                <Grid Margin="16,0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <!-- Logo -->
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                        <Border Width="30" Height="30" CornerRadius="8" Margin="0,0,10,0">
+                            <Border.Background>
+                                <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                    <GradientStop Color="#4EE1FF" Offset="0"/>
+                                    <GradientStop Color="#FF5CA8" Offset="1"/>
+                                </LinearGradientBrush>
+                            </Border.Background>
+                            <TextBlock Text="G" Foreground="White" FontSize="15" FontWeight="Bold"
+                                       HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <TextBlock Text="GameVault" FontFamily="Segoe UI" FontSize="17"
+                                   FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}"
+                                   VerticalAlignment="Center"/>
+                    </StackPanel>
+                    <!-- Scan indicator -->
+                    <Border Grid.Column="1" HorizontalAlignment="Center" VerticalAlignment="Center"
+                            CornerRadius="20" Padding="14,5"
+                            Visibility="{Binding IsScanning, Converter={StaticResource BoolVis}}">
+                        <Border.Background>
+                            <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                                <GradientStop Color="#1A4EE1FF" Offset="0"/>
+                                <GradientStop Color="#1AFF5CA8" Offset="1"/>
+                            </LinearGradientBrush>
+                        </Border.Background>
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="⟳ " Foreground="{StaticResource AccentBlueBrush}"
+                                       FontSize="14" VerticalAlignment="Center"/>
+                            <TextBlock Text="Сканирование..." FontFamily="Segoe UI" FontSize="13"
+                                       Foreground="{StaticResource AccentBlueBrush}"/>
+                        </StackPanel>
+                    </Border>
+                    <!-- Window controls -->
+                    <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+                        <Button Style="{StaticResource IconButtonStyle}" Click="MinimizeToTray_Click"
+                                ToolTip="Свернуть в трей" Margin="0,0,2,0">
+                            <TextBlock Text="⊡" FontSize="14" Foreground="{StaticResource TextMutedBrush}"/>
+                        </Button>
+                        <Button Style="{StaticResource IconButtonStyle}" Click="MinimizeButton_Click"
+                                Margin="0,0,2,0">
+                            <TextBlock Text="─" FontSize="14" Foreground="{StaticResource TextMutedBrush}"/>
+                        </Button>
+                        <Button Style="{StaticResource IconButtonStyle}" Click="MaximizeButton_Click"
+                                Margin="0,0,2,0">
+                            <TextBlock Text="□" FontSize="14" Foreground="{StaticResource TextMutedBrush}"/>
+                        </Button>
+                        <Button Style="{StaticResource IconButtonStyle}" Click="CloseButton_Click">
+                            <TextBlock Text="✕" FontSize="14" Foreground="#F87171"/>
+                        </Button>
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <!-- MAIN AREA -->
+            <Grid Grid.Row="1">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="230"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+
+                <!-- SIDEBAR -->
+                <Border Background="#07000000" BorderBrush="#0CFFFFFF" BorderThickness="0,0,1,0">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="*"/>
+                            <RowDefinition Height="Auto"/>
+                        </Grid.RowDefinitions>
+                        <StackPanel Margin="12,20,12,0">
+                            <TextBlock Text="НАВИГАЦИЯ" Style="{StaticResource CaptionStyle}"
+                                       Margin="16,0,0,10"/>
+
+                            <Button Command="{Binding NavigateCommand}" CommandParameter="Library"
+                                    Margin="0,1">
+                                <Button.Style>
+                                    <Style TargetType="Button" BasedOn="{StaticResource NavButtonStyle}">
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding IsLibraryActive}" Value="True">
+                                                <Setter Property="Background">
+                                                    <Setter.Value>
+                                                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                                                            <GradientStop Color="#224EE1FF" Offset="0"/>
+                                                            <GradientStop Color="#004EE1FF" Offset="1"/>
+                                                        </LinearGradientBrush>
+                                                    </Setter.Value>
+                                                </Setter>
+                                                <Setter Property="Foreground" Value="{StaticResource AccentBlueBrush}"/>
+                                                <Setter Property="FontWeight" Value="SemiBold"/>
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </Button.Style>
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="🎮" FontSize="16" Margin="0,0,10,0" VerticalAlignment="Center"/>
+                                    <TextBlock Text="Библиотека" FontFamily="Segoe UI" FontSize="14" VerticalAlignment="Center"/>
+                                    <Border Background="{StaticResource AccentBlueBrush}" CornerRadius="10"
+                                            Padding="6,1" Margin="8,0,0,0"
+                                            Visibility="{Binding NewGamesBadge, Converter={StaticResource NullVis}}">
+                                        <TextBlock Text="{Binding NewGamesBadge}" Foreground="#0B0D10"
+                                                   FontSize="11" FontWeight="Bold"/>
+                                    </Border>
+                                </StackPanel>
+                            </Button>
+
+                            <Button Command="{Binding NavigateCommand}" CommandParameter="Statistics"
+                                    Margin="0,1">
+                                <Button.Style>
+                                    <Style TargetType="Button" BasedOn="{StaticResource NavButtonStyle}">
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding IsStatisticsActive}" Value="True">
+                                                <Setter Property="Background">
+                                                    <Setter.Value>
+                                                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                                                            <GradientStop Color="#224EE1FF" Offset="0"/>
+                                                            <GradientStop Color="#004EE1FF" Offset="1"/>
+                                                        </LinearGradientBrush>
+                                                    </Setter.Value>
+                                                </Setter>
+                                                <Setter Property="Foreground" Value="{StaticResource AccentBlueBrush}"/>
+                                                <Setter Property="FontWeight" Value="SemiBold"/>
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </Button.Style>
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="📊" FontSize="16" Margin="0,0,10,0" VerticalAlignment="Center"/>
+                                    <TextBlock Text="Аналитика" FontFamily="Segoe UI" FontSize="14" VerticalAlignment="Center"/>
+                                </StackPanel>
+                            </Button>
+
+                            <Button Command="{Binding NavigateCommand}" CommandParameter="Settings"
+                                    Margin="0,1">
+                                <Button.Style>
+                                    <Style TargetType="Button" BasedOn="{StaticResource NavButtonStyle}">
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding IsSettingsActive}" Value="True">
+                                                <Setter Property="Background">
+                                                    <Setter.Value>
+                                                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                                                            <GradientStop Color="#224EE1FF" Offset="0"/>
+                                                            <GradientStop Color="#004EE1FF" Offset="1"/>
+                                                        </LinearGradientBrush>
+                                                    </Setter.Value>
+                                                </Setter>
+                                                <Setter Property="Foreground" Value="{StaticResource AccentBlueBrush}"/>
+                                                <Setter Property="FontWeight" Value="SemiBold"/>
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </Button.Style>
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="⚙" FontSize="16" Margin="0,0,10,0" VerticalAlignment="Center"/>
+                                    <TextBlock Text="Настройки" FontFamily="Segoe UI" FontSize="14" VerticalAlignment="Center"/>
+                                </StackPanel>
+                            </Button>
+
+                            <Separator Margin="8,16"/>
+
+                            <Button Command="{Binding ScanNowCommand}" Margin="0,1">
+                                <Button.Style>
+                                    <Style TargetType="Button" BasedOn="{StaticResource NavButtonStyle}">
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding IsScanning}" Value="True">
+                                                <Setter Property="IsEnabled" Value="False"/>
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </Button.Style>
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="⟳" FontSize="16" Margin="0,0,10,0"
+                                               Foreground="{StaticResource AccentBlueBrush}"
+                                               VerticalAlignment="Center"/>
+                                    <TextBlock Text="Сканировать" FontFamily="Segoe UI" FontSize="14" VerticalAlignment="Center"/>
+                                </StackPanel>
+                            </Button>
+                        </StackPanel>
+
+                        <TextBlock Grid.Row="1" Text="GameVault v1.0" Style="{StaticResource CaptionStyle}"
+                                   HorizontalAlignment="Center" Margin="0,0,0,14"/>
+                    </Grid>
+                </Border>
+
+                <!-- PAGE -->
+                <ContentControl Grid.Column="1" Content="{Binding CurrentView}"
+                                HorizontalContentAlignment="Stretch"
+                                VerticalContentAlignment="Stretch"/>
+            </Grid>
+
+            <!-- STATUS BAR -->
+            <Border Grid.Row="2" CornerRadius="0,0,12,12"
+                    Background="#0A000000"
+                    BorderBrush="#10FFFFFF" BorderThickness="0,1,0,0"
+                    Padding="20,0">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Text="{Binding StatusMessage}" Style="{StaticResource CaptionStyle}"
+                               VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                    <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                        <Ellipse Width="7" Height="7" Fill="{StaticResource AccentGreenBrush}" Margin="0,0,6,0"/>
+                        <TextBlock Text="Отслеживание" Style="{StaticResource CaptionStyle}"/>
+                    </StackPanel>
+                </Grid>
+            </Border>
+        </Grid>
+    </Border>
+</Window>
